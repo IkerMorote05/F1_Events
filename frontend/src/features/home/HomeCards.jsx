@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, Ticket } from 'lucide-react';
 import { NationalityBadge } from '../../components/NationalityBadge';
 import { TEAM_COLORS } from '../../components/teamColors';
+import { getTeamNumberTheme } from '../shop/DetailShared';
 import {
   formatDate,
   formatPrice,
@@ -18,13 +19,6 @@ import {
   getPilotFullName,
   getTicketTotalPrice
 } from '../../utils/formatters';
-
-const getContrastColor = (hexColor) => {
-  const hex = hexColor.replace('#', '');
-  const channels = [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16));
-  const luminance = (channels[0] * 299 + channels[1] * 587 + channels[2] * 114) / 1000;
-  return luminance > 150 ? '#111827' : '#ffffff';
-};
 
 /* ── Shared media thumbnail ───────────────────────────────── */
 export const HomeCardMedia = ({ entity }) => {
@@ -145,7 +139,9 @@ export const CircuitCardBody = ({ circuit }) => (
 
 /* ── Pilot card ───────────────────────────────────────────── */
 export const PilotCard = ({ piloto, className = '' }) => {
-  const teamColor = TEAM_COLORS[piloto.escuderia?.siglas]?.primary || '#e10600';
+  const teamPalette = TEAM_COLORS[piloto.escuderia?.siglas];
+  const teamColor = teamPalette?.primary || '#e10600';
+  const numberTheme = getTeamNumberTheme(teamColor, teamPalette?.secondary);
   const image = getEntityImage(piloto);
 
   return (
@@ -154,7 +150,9 @@ export const PilotCard = ({ piloto, className = '' }) => {
         className="f1-card-header f1-pilot-header"
         style={{
           background: `linear-gradient(135deg, ${teamColor} 0%, #111827 82%)`,
-          '--pilot-number-color': getContrastColor(teamColor)
+          '--pilot-number-color': numberTheme.color,
+          '--pilot-number-background': numberTheme.background,
+          '--pilot-number-shadow': numberTheme.textShadow
         }}
       >
         <h3>{getPilotFullName(piloto)}</h3>

@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const AppLogo = ({ size = 32, showText = true, kicker = 'FIA Formula One', title = 'Apex F1' }) => (
+export const AppLogo = ({ size = 32, showText = true, kicker = 'F1 EVENTS', title = 'Apex F1' }) => (
   <span className="f1-logo-lockup">
     <svg
       width={size}

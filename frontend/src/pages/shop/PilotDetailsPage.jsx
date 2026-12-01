@@ -5,7 +5,7 @@ import { NationalityBadge } from '../../components/NationalityBadge';
 import { PilotoError } from '../../components/PilotoError';
 import { PilotoSkeleton } from '../../components/PilotoSkeleton';
 import { TEAM_COLORS } from '../../components/teamColors';
-import { EntityGallery } from '../../features/shop/DetailShared';
+import { EntityGallery, getTeamNumberTheme } from '../../features/shop/DetailShared';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { getPilotoById } from '../../services/pilotoService';
 import { formatDate, getPilotFullName } from '../../utils/formatters';
@@ -23,13 +23,6 @@ const calculateAge = (birthDate) => {
   return age >= 0 ? age : null;
 };
 
-const getContrastColor = (hexColor) => {
-  const hex = hexColor.replace('#', '');
-  const channels = [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16));
-  const luminance = (channels[0] * 299 + channels[1] * 587 + channels[2] * 114) / 1000;
-  return luminance > 150 ? '#111827' : '#ffffff';
-};
-
 export const PilotDetailsPage = () => {
   const { slug } = useParams();
   const fetcher = useCallback(() => getPilotoById(slug), [slug]);
@@ -45,7 +38,9 @@ export const PilotDetailsPage = () => {
   if (!piloto) return null;
 
   const fullName = getPilotFullName(piloto);
-  const teamColor = TEAM_COLORS[piloto.escuderia?.siglas]?.primary || '#e10600';
+  const teamPalette = TEAM_COLORS[piloto.escuderia?.siglas];
+  const teamColor = teamPalette?.primary || '#e10600';
+  const numberTheme = getTeamNumberTheme(teamColor, teamPalette?.secondary);
   const age = calculateAge(piloto.fecha_nacimiento);
 
   return (
@@ -65,7 +60,14 @@ export const PilotDetailsPage = () => {
             {piloto.estado ? ` · ${piloto.estado}` : ''}
           </p>
         </div>
-        <span className="details-hero-number" style={{ '--details-number-color': getContrastColor(teamColor) }}>
+        <span
+          className="details-hero-number"
+          style={{
+            '--details-number-color': numberTheme.color,
+            '--details-number-background': numberTheme.background,
+            '--details-number-shadow': numberTheme.textShadow
+          }}
+        >
           #{piloto.numero}
         </span>
         <Link to="/shop?type=pilot" className="btn-outline-red home-hero-cta">

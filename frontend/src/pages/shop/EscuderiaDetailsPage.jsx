@@ -5,17 +5,10 @@ import { PilotoError } from '../../components/PilotoError';
 import { PilotoSkeleton } from '../../components/PilotoSkeleton';
 import { TEAM_COLORS } from '../../components/teamColors';
 import { PilotCard } from '../../features/home/HomeCards';
-import { EntityGallery } from '../../features/shop/DetailShared';
+import { EntityGallery, getTeamNumberTheme } from '../../features/shop/DetailShared';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { getEscuderiaById } from '../../services/escuderiaService';
 import { getShopCatalog } from '../../services/shopService';
-
-const getContrastColor = (hexColor) => {
-  const hex = hexColor.replace('#', '');
-  const channels = [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16));
-  const luminance = (channels[0] * 299 + channels[1] * 587 + channels[2] * 114) / 1000;
-  return luminance > 150 ? '#111827' : '#ffffff';
-};
 
 export const EscuderiaDetailsPage = () => {
   const { slug } = useParams();
@@ -55,7 +48,9 @@ export const EscuderiaDetailsPage = () => {
   if (error) return <PilotoError resourceName="detalle de escudería" message={error} onRetry={reload} />;
   if (!escuderia) return null;
 
-  const teamColor = TEAM_COLORS[escuderia.siglas]?.primary || '#e10600';
+  const teamPalette = TEAM_COLORS[escuderia.siglas];
+  const teamColor = teamPalette?.primary || '#e10600';
+  const numberTheme = getTeamNumberTheme(teamColor, teamPalette?.secondary);
 
   return (
     <section className="page-container home-page details-page">
@@ -75,7 +70,14 @@ export const EscuderiaDetailsPage = () => {
             {escuderia.jefe ? ` · Jefe de equipo: ${escuderia.jefe}` : ''}
           </p>
         </div>
-        <span className="details-hero-number" style={{ '--details-number-color': getContrastColor(teamColor) }}>
+        <span
+          className="details-hero-number"
+          style={{
+            '--details-number-color': numberTheme.color,
+            '--details-number-background': numberTheme.background,
+            '--details-number-shadow': numberTheme.textShadow
+          }}
+        >
           {escuderia.siglas || 'F1'}
         </span>
         <Link to="/shop?type=escuderia" className="btn-outline-red home-hero-cta">

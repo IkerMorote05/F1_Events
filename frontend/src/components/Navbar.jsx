@@ -50,7 +50,7 @@ export const Navbar = () => {
   return (
     <header className={`f1-navbar${isAdmin ? ' is-admin' : ' is-public'}`}>
       <nav className="f1-navbar-inner" aria-label="Navegación principal">
-        <NavLink to="/" end className="f1-brand" aria-label="F1 Classification, inicio">
+        <NavLink to="/" end className="f1-brand" aria-label="Apex F1, inicio">
           <AppLogo size={38} title="Apex F1" />
         </NavLink>
         <div className="f1-nav-auth">

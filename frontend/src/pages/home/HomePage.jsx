@@ -21,7 +21,7 @@ export const HomePage = () => {
     <section className="page-container home-page">
       <header className="page-header home-hero">
         <div>
-          <p className="piloto-eyebrow">FIA Formula One · Portal &amp; Entradas</p>
+          <p className="piloto-eyebrow">Apex F1 · Portal y entradas</p>
           <h1>Temporada y catálogo oficial</h1>
           <p>
             Explora entradas disponibles, próximas carreras, circuitos, pilotos y escuderías activas.

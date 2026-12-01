@@ -21,6 +21,7 @@ const authorize = require('../middleware/authorize');
 const router = Router();
 
 router.use('/auth', authRoutes);
+router.use('/profile', profileRoutes);
 
 const publicGetPaths = [
   '/clasificacion',
@@ -47,7 +48,6 @@ router.use((req, res, next) => {
   });
 });
 
-router.use('/profile', profileRoutes);
 router.use('/usuarios', usuarioRoutes);
 router.use('/clasificacion', clasificacionRoutes);
 router.use('/pilotos', pilotoRoutes);
