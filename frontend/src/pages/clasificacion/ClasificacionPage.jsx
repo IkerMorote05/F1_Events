@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { NationalityBadge } from '../../components/NationalityBadge';
 import { PilotoError } from '../../components/PilotoError';
 import { PilotoSkeleton } from '../../components/PilotoSkeleton';
+import { AgentChatPanel } from '../../features/shop/AgentChatPanel';
 import { useClasificacion } from '../../hooks/useClasificacion';
 import { calculateEscuderiaPoints } from '../../utils/escuderiaPoints';
 import { getPilotFullName } from '../../utils/formatters';
@@ -33,6 +34,28 @@ export const ClasificacionPage = () => {
     }))
     .sort((a, b) => b.puntos - a.puntos);
   const pilotosOrdenados = [...pilotosActivos].sort((a, b) => (Number(b.puntos) || 0) - (Number(a.puntos) || 0));
+  const analystContext = view === 'pilotos'
+    ? {
+      tipo: 'clasificacion_de_pilotos',
+      clasificacion: pilotosOrdenados.slice(0, 10).map((piloto, index) => ({
+        posicion: index + 1,
+        nombre: getPilotFullName(piloto),
+        escuderia: piloto.escuderia?.nombre,
+        puntos: Number(piloto.puntos) || 0,
+        victorias: Number(piloto.victorias) || 0,
+        podios: Number(piloto.podios) || 0
+      }))
+    }
+    : {
+      tipo: 'clasificacion_de_escuderias',
+      clasificacion: escuderiasOrdenadas.slice(0, 10).map((escuderia, index) => ({
+        posicion: index + 1,
+        nombre: escuderia.nombre,
+        pais: escuderia.pais,
+        motor: escuderia.motor || escuderia.motores,
+        puntos: escuderia.puntos
+      }))
+    };
 
   return (
     <section className="page-container clasificacion-page">
@@ -147,6 +170,14 @@ export const ClasificacionPage = () => {
         </div>
       )}
       </>}
+
+      <AgentChatPanel
+        agent="race_analyst"
+        title="Race Analyst"
+        description="Analiza la clasificación actual de pilotos o escuderías."
+        placeholder="Pregunta por posiciones, puntos o comparativas..."
+        context={analystContext}
+      />
     </section>
   );
 };

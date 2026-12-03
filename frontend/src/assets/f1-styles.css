@@ -3815,12 +3815,18 @@ button:disabled {
 .f1-assistant-message {
   display: grid;
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   gap: 0.65rem;
   padding: 0.9rem 1rem;
   border: 1px solid var(--f1-border);
   border-left: 3px solid var(--f1-red);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.035);
+}
+
+.f1-assistant-message.is-assistant {
+  background: linear-gradient(120deg, rgba(225, 6, 0, 0.055), rgba(255, 255, 255, 0.025));
 }
 
 .f1-assistant-message.is-user {
@@ -3863,9 +3869,31 @@ button:disabled {
 .f1-assistant-message-content {
   color: var(--f1-light);
   font-size: 0.95rem;
-  line-height: 1.65;
+  line-height: 1.72;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.f1-assistant-response {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 78ch;
+}
+
+.f1-assistant-response p {
+  margin: 0;
+}
+
+.f1-assistant-response-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1.35rem;
+}
+
+.f1-assistant-response-list li::marker {
+  color: #ff6b66;
+  font-weight: 700;
 }
 
 .f1-assistant-error {
@@ -3925,6 +3953,10 @@ button:disabled {
 
 :root[data-theme='light'] .f1-assistant-message {
   background: #fff;
+}
+
+:root[data-theme='light'] .f1-assistant-message.is-assistant {
+  background: linear-gradient(120deg, #fff, #fff8f7);
 }
 
 :root[data-theme='light'] .f1-assistant-messages {

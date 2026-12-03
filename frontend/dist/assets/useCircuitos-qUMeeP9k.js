@@ -1,0 +1,1 @@
+import{a as r,r as t,g as o,d as i,u as s,c,b as u}from"./circuitoService-BVQGpGf7.js";import{u as a}from"./useCollection-S-Gl_YRH.js";const C=()=>{const e=a({fetchAll:u,create:c,update:s,remove:i,resourceName:"circuitos",listKey:"circuitos",errorMessage:"No se pudieron cargar los circuitos."});return{...e,load:e.reload,getById:o,restore:t,setActive:r}};export{C as u};

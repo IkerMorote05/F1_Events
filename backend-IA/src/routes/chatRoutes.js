@@ -79,7 +79,7 @@ router.post("/chat", async (req, res, next) => {
 
     if (context !== undefined) {
       const isObject = context !== null && typeof context === "object" && !Array.isArray(context);
-      const supportsContext = ["f1_assistant", "circuit_guide", "ticket_agent"].includes(agent);
+      const supportsContext = ["f1_assistant", "race_analyst", "circuit_guide", "ticket_agent"].includes(agent);
       if (!supportsContext || !isObject || JSON.stringify(context).length > 4000) {
         return res.status(400).json({
           success: false,

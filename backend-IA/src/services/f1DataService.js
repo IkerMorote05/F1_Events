@@ -50,7 +50,7 @@ export const f1DataService = {
   },
 
   async getCircuitById(id) {
-    const apiBaseUrl = process.env.F1_API_BASE_URL || "http://localhost:3000/api";
+    const apiBaseUrl = process.env.F1_API_BASE_URL || "http://localhost:3001/api";
     const response = await fetch(
       `${apiBaseUrl.replace(/\/$/, "")}/circuitos/${encodeURIComponent(id)}`
     );

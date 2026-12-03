@@ -1,0 +1,1 @@
+import{a as e,r as a,g as s,d as t,u as o,c,b as l}from"./carreraService-DpByhRGn.js";import{u as d}from"./useCollection-S-Gl_YRH.js";const C=()=>{const r=d({fetchAll:l,create:c,update:o,remove:t,resourceName:"carreras",listKey:"carreras",errorMessage:"No se pudieron cargar las carreras."});return{...r,load:r.reload,getById:s,restore:a,setActive:e}};export{C as u};

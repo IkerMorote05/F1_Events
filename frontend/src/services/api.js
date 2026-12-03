@@ -2,7 +2,7 @@ import axios from 'axios';
 import { AUTH_EXPIRED_EVENT, clearAuthSession, readAuthSession } from './authStorage';
 
 export const apiService = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
+  baseURL: `${(import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:3000').replace(/\/+$/, '')}/api/main`,
   headers: {
     'Content-Type': 'application/json'
   }

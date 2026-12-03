@@ -60,7 +60,7 @@ f1-frontend/
 
 * **Node.js** (v16.0.0 o superior)
 * **npm** o **yarn**
-* Backend **F1 API Clean** ejecutándose localmente (por defecto en `http://localhost:3000`).
+* **API Gateway** ejecutándose localmente (por defecto en `http://localhost:3000`), con los servicios backend configurados en el gateway. Puedes iniciarlo con `npm start` desde `api-gateway/`.
 
 ### 2. Clonar e Instalar Dependencias
 
@@ -76,10 +76,10 @@ npm install
 
 ### 3. Configurar Variables de Entorno
 
-Asegúrate de que existe el archivo `.env` en la raíz del proyecto con la URL de tu API backend:
+Asegúrate de que existe el archivo `.env` en la raíz del proyecto con la URL del API Gateway:
 
 ```env
-VITE_API_URL=http://localhost:3000/api
+VITE_API_GATEWAY_URL=http://localhost:3000
 
 ```
 

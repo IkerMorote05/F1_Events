@@ -1,7 +1,72 @@
 import React, { useId, useState } from 'react';
 import { Send } from 'lucide-react';
-import { askAiAgent } from '../../services/aiAgentService';
-import { normalizeApiError } from '../../utils/errorHandler';
+import { useAiAgentChat } from '../../hooks/useAiAgentChat';
+
+const parsePlainTextResponse = (content) => {
+  const blocks = [];
+  let paragraph = [];
+  let listItems = [];
+  let listType = null;
+
+  const flushParagraph = () => {
+    const text = paragraph.join(' ').trim();
+    if (text) blocks.push({ type: 'paragraph', text });
+    paragraph = [];
+  };
+
+  const flushList = () => {
+    if (listItems.length) blocks.push({ type: listType, items: listItems });
+    listItems = [];
+    listType = null;
+  };
+
+  const lines = String(content || '').replace(/\r\n?/g, '\n').trim().split('\n');
+  lines.forEach((rawLine) => {
+    const line = rawLine.trim();
+    if (!line) {
+      flushParagraph();
+      flushList();
+      return;
+    }
+
+    const unorderedItem = line.match(/^[-*•]\s+(.+)$/);
+    const orderedItem = line.match(/^\d+[.)]\s+(.+)$/);
+    const listItem = unorderedItem || orderedItem;
+
+    if (listItem) {
+      flushParagraph();
+      const nextListType = orderedItem ? 'ordered' : 'unordered';
+      if (listType && listType !== nextListType) flushList();
+      listType = nextListType;
+      listItems.push(listItem[1].trim());
+      return;
+    }
+
+    flushList();
+    paragraph.push(line);
+  });
+
+  flushParagraph();
+  flushList();
+  return blocks;
+};
+
+const AssistantResponse = ({ content }) => (
+  <div className="f1-assistant-response">
+    {parsePlainTextResponse(content).map((block, index) => {
+      if (block.type === 'unordered' || block.type === 'ordered') {
+        const List = block.type === 'ordered' ? 'ol' : 'ul';
+        return (
+          <List className="f1-assistant-response-list" key={`list-${index}`}>
+            {block.items.map((item, itemIndex) => <li key={`item-${itemIndex}`}>{item}</li>)}
+          </List>
+        );
+      }
+
+      return <p key={`paragraph-${index}`}>{block.text}</p>;
+    })}
+  </div>
+);
 
 export const AgentChatPanel = ({
   context,
@@ -12,31 +77,18 @@ export const AgentChatPanel = ({
 }) => {
   const inputId = useId();
   const [question, setQuestion] = useState('');
-  const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [hasAsked, setHasAsked] = useState(false);
+  const { messages, loading, error, sendMessage } = useAiAgentChat(agent);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     const message = question.trim();
     if (!message || loading) return;
 
-    setMessages((currentMessages) => [...currentMessages, { role: 'user', content: message }]);
     setQuestion('');
-    setError(null);
-    setLoading(true);
     setHasAsked(true);
-
-    try {
-      const response = await askAiAgent(message, context, messages, agent);
-      setMessages((currentMessages) => [...currentMessages, { role: 'assistant', content: response }]);
-    } catch (requestError) {
-      setError(normalizeApiError(requestError).message);
-    } finally {
-      setLoading(false);
-    }
+    await sendMessage(message, context);
   };
 
   return (
@@ -83,7 +135,11 @@ export const AgentChatPanel = ({
                 </span>
                 <strong>{item.role === 'user' ? 'Tú' : title}</strong>
               </header>
-              <div className="f1-assistant-message-content">{item.content}</div>
+              <div className="f1-assistant-message-content">
+                {item.role === 'assistant' ? (
+                  <AssistantResponse content={item.content} />
+                ) : item.content}
+              </div>
             </article>
           ))}
           {loading ? <p className="f1-assistant-loading" role="status">{title} está respondiendo...</p> : null}
