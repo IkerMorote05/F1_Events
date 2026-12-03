@@ -26,7 +26,7 @@ circuit_visualizer: "Generación de mapas técnicos SVG",
 
 async function classifyIntent(message) {
   const completion = await groq.chat.completions.create({
-    model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+    model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
 
     messages: [
       {
@@ -93,6 +93,7 @@ export async function runOrchestrator({
   message,
   history = [],
   selectedAgent = "auto",
+  context: suppliedContext,
 }) {
   let agent;
   let reason;
@@ -113,7 +114,7 @@ export async function runOrchestrator({
   }
 
   // Recuperar datos específicos del agente.
-  const context = await getAgentContext(agent);
+  const context = suppliedContext ?? await getAgentContext(agent);
 
   // Ejecutar el agente especializado.
   const response = await agents[agent](

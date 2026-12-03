@@ -1,5 +1,6 @@
 
 import { askGroq } from "../services/groqService.js";
+import { PROFESSIONAL_RESPONSE_STYLE } from "./prompts/professionalResponseStyle.js";
 
 const SYSTEM_PROMPT = `
 Eres Circuit Guide, un experto en circuitos de Fórmula 1.
@@ -34,7 +35,7 @@ Cuando expliques un circuito, intenta incluir:
 
 export async function circuitGuide(message, context, history) {
   return askGroq({
-    system: SYSTEM_PROMPT,
+    system: `${SYSTEM_PROMPT}\n${PROFESSIONAL_RESPONSE_STYLE}`,
     message,
     context,
     history,

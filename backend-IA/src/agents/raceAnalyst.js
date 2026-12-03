@@ -1,5 +1,6 @@
 
 import { askGroq } from "../services/groqService.js";
+import { PROFESSIONAL_RESPONSE_STYLE } from "./prompts/professionalResponseStyle.js";
 
 const SYSTEM_PROMPT = `
 Eres Race Analyst, un analista profesional de Fórmula 1.
@@ -34,7 +35,7 @@ Tu objetivo es transformar los datos de F1 en información útil.
 
 export async function raceAnalyst(message, context, history) {
   return askGroq({
-    system: SYSTEM_PROMPT,
+    system: `${SYSTEM_PROMPT}\n${PROFESSIONAL_RESPONSE_STYLE}`,
     message,
     context,
     history,

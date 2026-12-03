@@ -1,5 +1,6 @@
 
 import { askGroq } from "../services/groqService.js";
+import { PROFESSIONAL_RESPONSE_STYLE } from "./prompts/professionalResponseStyle.js";
 
 const SYSTEM_PROMPT = `
 Eres Ticket Agent, un asistente especializado en entradas
@@ -36,7 +37,7 @@ Cuando recomiendes un ticket, muestra cuando estén disponibles:
 
 export async function ticketAgent(message, context, history) {
   return askGroq({
-    system: SYSTEM_PROMPT,
+    system: `${SYSTEM_PROMPT}\n${PROFESSIONAL_RESPONSE_STYLE}`,
     message,
     context,
     history,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Trophy } from 'lucide-react';
+import { CalendarDays, Route, ShoppingBag, Ticket, Trophy, Users } from 'lucide-react';
 import { PilotoError } from '../../components/PilotoError';
 import { PilotoSkeleton } from '../../components/PilotoSkeleton';
 import { HomeSections } from '../../features/home/HomeSections';
@@ -40,21 +40,33 @@ export const HomePage = () => {
       </header>
 
       <div className="home-stats-row" aria-label="Resumen del catálogo">
-        <article className="home-stat-card">
-          <span className="home-stat-label">Entradas disponibles</span>
-          <strong className="home-stat-value">{data.tickets?.length || 0}</strong>
+        <article className="home-stat-card home-overview-stat">
+          <span className="home-overview-stat-icon"><Ticket size={19} aria-hidden="true" /></span>
+          <span className="home-overview-stat-copy">
+            <span className="home-stat-label">Entradas disponibles</span>
+            <strong className="home-stat-value">{data.tickets?.length || 0}</strong>
+          </span>
         </article>
-        <article className="home-stat-card">
-          <span className="home-stat-label">Carreras activas</span>
-          <strong className="home-stat-value">{data.races?.length || 0}</strong>
+        <article className="home-stat-card home-overview-stat">
+          <span className="home-overview-stat-icon"><CalendarDays size={19} aria-hidden="true" /></span>
+          <span className="home-overview-stat-copy">
+            <span className="home-stat-label">Carreras activas</span>
+            <strong className="home-stat-value">{data.races?.length || 0}</strong>
+          </span>
         </article>
-        <article className="home-stat-card">
-          <span className="home-stat-label">Circuitos</span>
-          <strong className="home-stat-value">{data.circuits?.length || 0}</strong>
+        <article className="home-stat-card home-overview-stat">
+          <span className="home-overview-stat-icon"><Route size={19} aria-hidden="true" /></span>
+          <span className="home-overview-stat-copy">
+            <span className="home-stat-label">Circuitos</span>
+            <strong className="home-stat-value">{data.circuits?.length || 0}</strong>
+          </span>
         </article>
-        <article className="home-stat-card">
-          <span className="home-stat-label">Pilotos y escuderías</span>
-          <strong className="home-stat-value">{(data.pilots?.length || 0) + (data.escuderias?.length || 0)}</strong>
+        <article className="home-stat-card home-overview-stat">
+          <span className="home-overview-stat-icon"><Users size={19} aria-hidden="true" /></span>
+          <span className="home-overview-stat-copy">
+            <span className="home-stat-label">Pilotos y escuderías</span>
+            <strong className="home-stat-value">{(data.pilots?.length || 0) + (data.escuderias?.length || 0)}</strong>
+          </span>
         </article>
       </div>
 

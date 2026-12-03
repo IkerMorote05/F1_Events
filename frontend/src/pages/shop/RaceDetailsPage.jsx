@@ -5,6 +5,7 @@ import { DataTable } from '../../components/DataTable';
 import { PilotoError } from '../../components/PilotoError';
 import { PilotoSkeleton } from '../../components/PilotoSkeleton';
 import { EntityGallery } from '../../features/shop/DetailShared';
+import { AgentChatPanel } from '../../features/shop/AgentChatPanel';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { getCarreraById } from '../../services/carreraService';
 import { getCircuitoById } from '../../services/circuitoService';
@@ -181,12 +182,55 @@ export const RaceDetailsPage = () => {
         <p className="home-empty-text">Cargando entradas disponibles...</p>
       ) : (
         <DataTable
+          interactive={false}
           columns={ticketColumns}
           rows={tickets}
           rowKey={(item) => item._id}
           emptyMessage="No hay entradas disponibles registradas para esta carrera."
         />
       )}
+
+      <AgentChatPanel
+        context={{
+          tipo: 'carrera',
+          nombre: race.nombre,
+          fecha: race.fecha ? formatDate(race.fecha) : null,
+          estado: race.estado,
+          capacidad: Number(race.capacidad || 0),
+          circuito: circuitData ? {
+            nombre: circuitData.nombre,
+            ciudad: circuitData.location?.ciudad,
+            pais: circuitData.location?.pais,
+            longitud: circuitData.longitud,
+            categoria: circuitData.categoria?.competicion,
+            tipo: circuitData.tipo?.tipo
+          } : null,
+          entradasDisponibles: tickets.length
+        }}
+      />
+
+      <AgentChatPanel
+        agent="circuit_guide"
+        title="Circuit Guide"
+        description="Pregunta sobre el trazado y sus características."
+        placeholder="Pregunta sobre el circuito de esta carrera..."
+        context={{
+          tipo: 'circuito_de_carrera',
+          carrera: race.nombre,
+          fecha: race.fecha ? formatDate(race.fecha) : null,
+          circuito: circuitData ? {
+            nombre: circuitData.nombre,
+            ciudad: circuitData.location?.ciudad,
+            pais: circuitData.location?.pais,
+            longitud: circuitData.longitud,
+            categoria: circuitData.categoria?.competicion,
+            tipo: circuitData.tipo?.tipo,
+            desgaste: circuitData.desgaste?.desgaste,
+            ultimoGanador: circuitData.ultimoGanador,
+            vueltaRapida: circuitData.vueltaRapida?.tiempo
+          } : null
+        }}
+      />
 
       <EntityGallery entity={race} title="Imágenes de la carrera" />
     </section>

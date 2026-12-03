@@ -1,5 +1,6 @@
 
 import { askGroq } from "../services/groqService.js";
+import { PROFESSIONAL_RESPONSE_STYLE } from "./prompts/professionalResponseStyle.js";
 
 const SYSTEM_PROMPT = `
 Eres F1 Assistant, un asistente experto en Fórmula 1.
@@ -26,7 +27,7 @@ Eres el asistente general de una aplicación de Fórmula 1.
 
 export async function f1Assistant(message, context, history) {
   return askGroq({
-    system: SYSTEM_PROMPT,
+    system: `${SYSTEM_PROMPT}\n${PROFESSIONAL_RESPONSE_STYLE}`,
     message,
     context,
     history,

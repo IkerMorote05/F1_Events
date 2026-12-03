@@ -12,8 +12,17 @@ const app = express();
 
 app.use(helmet());
 
+const clientOrigins = new Set([
+  process.env.CLIENT_URL || "http://localhost:4200",
+]);
+
+if (process.env.NODE_ENV !== "production") {
+  clientOrigins.add("http://localhost:4200");
+  clientOrigins.add("http://127.0.0.1:4200");
+}
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || "http://localhost:5173",
+  origin: [...clientOrigins],
 }));
 
 app.use(express.json({
@@ -40,7 +49,7 @@ app.use("/api/circuits", circuitRoutes);
 
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 
 if (!process.env.GROQ_API_KEY) {
   throw new Error("Falta configurar GROQ_API_KEY");

@@ -4,6 +4,7 @@ import { ArrowLeft, CalendarDays, Route, Ticket } from 'lucide-react';
 import { DataTable } from '../../components/DataTable';
 import { PilotoError } from '../../components/PilotoError';
 import { PilotoSkeleton } from '../../components/PilotoSkeleton';
+import { AgentChatPanel } from '../../features/shop/AgentChatPanel';
 import { useShopTicketDetail } from '../../hooks/useShopCatalog';
 import { usePublicVariants } from '../../hooks/useVariants';
 import { formatDate, formatPrice } from '../../utils/formatters';
@@ -33,6 +34,19 @@ export const DetailsPage = () => {
   const circuitAvailability = Array.isArray(matchedVariant?.availabilityByCircuit)
     ? matchedVariant.availabilityByCircuit
     : [];
+  const toTicketAgentOption = (item) => {
+    const sku = item.sku || item._id;
+    return {
+      sku,
+      tipoEntrada: item.category?.categoriaEntrada?.categoriaEntrada || item.category?.sku || '—',
+      grada: item.category?.categoriaGrada?.categoriaGrada || 'General',
+      duracionDias: item.duration,
+      precioTotal: item.price,
+      disponibilidadConfigurada: Boolean(item.availabilityConfigured),
+      entradasDisponibles: item.availabilityConfigured ? (item.availableQuantity ?? 0) : null,
+      enlaceCompra: sku ? `/shop/${encodeURIComponent(sku)}` : null
+    };
+  };
 
   const variantColumns = [
     {
@@ -207,6 +221,7 @@ export const DetailsPage = () => {
 
       <h2>Opciones disponibles para esta carrera</h2>
       <DataTable
+        interactive={false}
         columns={variantColumns}
         rows={raceVariants}
         rowKey={(item) => item._id}
@@ -217,6 +232,7 @@ export const DetailsPage = () => {
         <>
           <h2>Disponibilidad de la variante por circuito</h2>
           <DataTable
+            interactive={false}
             columns={circuitColumns}
             rows={circuitAvailability}
             rowKey={(item) => item.circuit?._id || item.circuit?.nombre}
@@ -224,6 +240,29 @@ export const DetailsPage = () => {
           />
         </>
       ) : null}
+
+      <AgentChatPanel
+        agent="ticket_agent"
+        title="Ticket Agent"
+        description="Pregunta por esta entrada, sus precios y las opciones para esta carrera."
+        placeholder="Pregunta sobre precios, duración o disponibilidad..."
+        context={{
+          tipo: 'detalle_de_entrada',
+          carrera: ticket.race?.nombre,
+          fechaCarrera: ticket.race?.fecha ? formatDate(ticket.race.fecha) : null,
+          circuito: ticket.circuit?.nombre,
+          entradaSeleccionada: {
+            ...toTicketAgentOption(ticket),
+            precioBasePorDia: ticket.basePrice,
+            suplementoVariante: ticket.category?.price || 0,
+            descripcion: ticket.category?.descripcion
+          },
+          otrasOpciones: raceVariants
+            .filter((item) => item._id !== ticket._id && item.sku !== ticket.sku)
+            .slice(0, 10)
+            .map(toTicketAgentOption)
+        }}
+      />
     </section>
   );
 };

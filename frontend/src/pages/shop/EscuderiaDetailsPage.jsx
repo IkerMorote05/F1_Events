@@ -6,9 +6,11 @@ import { PilotoSkeleton } from '../../components/PilotoSkeleton';
 import { TEAM_COLORS } from '../../components/teamColors';
 import { PilotCard } from '../../features/home/HomeCards';
 import { EntityGallery, getTeamNumberTheme } from '../../features/shop/DetailShared';
+import { AgentChatPanel } from '../../features/shop/AgentChatPanel';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { getEscuderiaById } from '../../services/escuderiaService';
 import { getShopCatalog } from '../../services/shopService';
+import { getPilotFullName } from '../../utils/formatters';
 
 export const EscuderiaDetailsPage = () => {
   const { slug } = useParams();
@@ -144,6 +146,25 @@ export const EscuderiaDetailsPage = () => {
           ))}
         </div>
       )}
+
+      <AgentChatPanel
+        context={{
+          tipo: 'escuderia',
+          nombre: escuderia.nombre,
+          siglas: escuderia.siglas,
+          pais: escuderia.pais,
+          motor: escuderia.motor,
+          jefe: escuderia.jefe,
+          fundacion: escuderia.año,
+          categoria: escuderia.categoria?.competicion,
+          estadisticas: totals,
+          pilotos: pilots.map((pilot) => ({
+            nombre: getPilotFullName(pilot),
+            dorsal: pilot.numero,
+            puntos: pilot.puntos ?? 0
+          }))
+        }}
+      />
 
       <EntityGallery entity={escuderia} title="Imágenes de la escudería" />
     </section>

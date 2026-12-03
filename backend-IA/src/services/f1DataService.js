@@ -49,9 +49,22 @@ export const f1DataService = {
     return [];
   },
 
-   async getCircuitById(id) {
-    // Sustituir por tu consulta real a la base de datos.
-    return null;
+  async getCircuitById(id) {
+    const apiBaseUrl = process.env.F1_API_BASE_URL || "http://localhost:3000/api";
+    const response = await fetch(
+      `${apiBaseUrl.replace(/\/$/, "")}/circuitos/${encodeURIComponent(id)}`
+    );
+
+    if (response.status === 404) {
+      return null;
+    }
+
+    const responseData = await response.json();
+    if (!response.ok) {
+      throw new Error(responseData.message || "No se pudo consultar el circuito");
+    }
+
+    return responseData.data ?? responseData;
   },
 
 };

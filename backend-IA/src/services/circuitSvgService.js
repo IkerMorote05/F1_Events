@@ -1,15 +1,49 @@
 
+export const hasCircuitCoordinates = (circuit) => (
+  Array.isArray(circuit?.coordinates)
+  && circuit.coordinates.length >= 3
+  && circuit.coordinates.every((point) => (
+    Number.isFinite(point?.x) && Number.isFinite(point?.y)
+  ))
+);
+
+const generateIllustrativeCircuitSVG = (name) => `
+  <svg xmlns="http://www.w3.org/2000/svg"
+       viewBox="0 0 900 600"
+       role="img"
+       aria-label="Esquema conceptual del circuito ${escapeXml(name)}">
+    <defs>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="5" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+    <rect width="100%" height="100%" fill="#10151f"/>
+    <path d="M 214 383 C 126 339 157 235 244 222 C 315 211 328 277 392 273 C 472 269 480 175 567 185 C 672 197 757 267 717 345 C 678 421 579 412 515 374 C 451 336 422 432 343 432 C 286 432 255 404 214 383 Z"
+      fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 214 383 C 126 339 157 235 244 222 C 315 211 328 277 392 273 C 472 269 480 175 567 185 C 672 197 757 267 717 345 C 678 421 579 412 515 374 C 451 336 422 432 343 432 C 286 432 255 404 214 383 Z"
+      fill="none" stroke="#e10600" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+    <circle cx="214" cy="383" r="9" fill="#ffffff"/>
+    <text x="35" y="46" fill="#ffffff" font-size="22" font-weight="bold">${escapeXml(name)}</text>
+    <text x="35" y="548" fill="#ffb4b4" font-size="16" font-weight="bold">ESQUEMA CONCEPTUAL</text>
+    <text x="35" y="574" fill="#9ca3af" font-size="13">No representa la geometría real: no hay coordenadas disponibles.</text>
+  </svg>
+`;
+
 export function generateCircuitSVG(circuit) {
   const {
-    name,
+    name = "Circuito",
     coordinates,
     sectors = [],
     corners = [],
     drsZones = [],
   } = circuit;
 
-  if (!Array.isArray(coordinates) || coordinates.length < 3) {
-    throw new Error("El circuito necesita al menos 3 coordenadas");
+  if (!hasCircuitCoordinates(circuit)) {
+    return generateIllustrativeCircuitSVG(name);
   }
 
   const width = 900;

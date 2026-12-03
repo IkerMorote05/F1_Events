@@ -1,10 +1,12 @@
 import React, { useCallback } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, MapPin, Route } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Flag, Gauge, MapPin, Route, Timer, Trophy } from 'lucide-react';
 import { DataTable } from '../../components/DataTable';
 import { PilotoError } from '../../components/PilotoError';
 import { PilotoSkeleton } from '../../components/PilotoSkeleton';
 import { EntityGallery } from '../../features/shop/DetailShared';
+import { CircuitVisualizer } from '../../features/shop/CircuitVisualizer';
+import { AgentChatPanel } from '../../features/shop/AgentChatPanel';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { getCircuitoById } from '../../services/circuitoService';
 import { getShopCatalog } from '../../services/shopService';
@@ -51,6 +53,9 @@ export const CircuitDetailsPage = () => {
 
   const races = racesCatalog?.items || [];
   const tickets = ticketsCatalog?.items || [];
+  const circuitLocation = [circuit.location?.ciudad, circuit.location?.pais]
+    .filter(Boolean)
+    .join(', ');
 
   const raceColumns = [
     {
@@ -92,93 +97,151 @@ export const CircuitDetailsPage = () => {
   ];
 
   return (
-    <section className="page-container home-page details-page">
-      <header className="page-header home-hero">
-        <div>
-          <p className="piloto-eyebrow">
-            Circuito
-            {circuit.categoria?.competicion ? ` · ${circuit.categoria.competicion}` : ''}
+    <section className="page-container home-page details-page circuit-details-page">
+      <header className="page-header home-hero circuit-detail-hero">
+        <div className="circuit-detail-hero-copy">
+          <p className="piloto-eyebrow circuit-detail-kicker">
+            <span className="circuit-detail-category">
+              <Flag size={14} aria-hidden="true" />
+              {circuit.categoria?.competicion || 'Fórmula 1'}
+            </span>
+            <span>Ficha del circuito</span>
           </p>
           <h1>{circuit.nombre}</h1>
-          <p>
-            {circuit.location
-              ? `${circuit.location.ciudad}, ${circuit.location.pais}`
-              : 'Ubicación N/A'}
+          <p className="circuit-detail-location">
+            <MapPin size={17} aria-hidden="true" />
+            <span>{circuitLocation || 'Ubicación no disponible'}</span>
           </p>
         </div>
-        <Link to="/shop?type=circuit" className="btn-outline-red home-hero-cta">
+        <Link to="/shop?type=circuit" className="btn-outline-red home-hero-cta circuit-detail-back">
           <ArrowLeft size={17} aria-hidden="true" />
           <span>Volver a circuitos</span>
         </Link>
       </header>
 
       <div className="home-stats-row" aria-label="Especificaciones del circuito">
-        <article className="home-stat-card">
-          <span className="home-stat-label">Longitud</span>
-          <strong className="home-stat-value">{circuit.longitud} km</strong>
+        <article className="home-stat-card circuit-detail-stat-card">
+          <span className="circuit-detail-stat-icon"><Route size={19} aria-hidden="true" /></span>
+          <span className="circuit-detail-stat-copy">
+            <span className="home-stat-label">Longitud</span>
+            <strong className="home-stat-value">{circuit.longitud} km</strong>
+          </span>
         </article>
-        <article className="home-stat-card">
-          <span className="home-stat-label">Tipo</span>
-          <strong className="home-stat-value">{circuit.tipo?.tipo || '—'}</strong>
+        <article className="home-stat-card circuit-detail-stat-card">
+          <span className="circuit-detail-stat-icon"><Flag size={19} aria-hidden="true" /></span>
+          <span className="circuit-detail-stat-copy">
+            <span className="home-stat-label">Tipo de trazado</span>
+            <strong className="home-stat-value">{circuit.tipo?.tipo || '—'}</strong>
+          </span>
         </article>
-        <article className="home-stat-card">
-          <span className="home-stat-label">Desgaste</span>
-          <strong className="home-stat-value">{circuit.desgaste?.desgaste || '—'}</strong>
+        <article className="home-stat-card circuit-detail-stat-card">
+          <span className="circuit-detail-stat-icon"><Gauge size={19} aria-hidden="true" /></span>
+          <span className="circuit-detail-stat-copy">
+            <span className="home-stat-label">Desgaste</span>
+            <strong className="home-stat-value">{circuit.desgaste?.desgaste || '—'}</strong>
+          </span>
         </article>
-        <article className="home-stat-card">
-          <span className="home-stat-label">Carreras programadas</span>
-          <strong className="home-stat-value">{races.length}</strong>
+        <article className="home-stat-card circuit-detail-stat-card">
+          <span className="circuit-detail-stat-icon"><CalendarDays size={19} aria-hidden="true" /></span>
+          <span className="circuit-detail-stat-copy">
+            <span className="home-stat-label">Carreras programadas</span>
+            <strong className="home-stat-value">{races.length}</strong>
+          </span>
         </article>
       </div>
 
-      <div className="home-modal-summary details-summary-card">
-        <div className="home-badge-row">
-          <span className="home-type-badge">{circuit.categoria?.competicion || 'F1'}</span>
-          {circuit.tipo?.tipo ? <span className="home-meta-badge">{circuit.tipo.tipo}</span> : null}
-          {circuit.desgaste?.desgaste ? <span className="home-meta-badge">Desgaste {circuit.desgaste.desgaste}</span> : null}
-        </div>
-        {circuit.location ? (
-          <p className="home-inline-meta">
-            <MapPin size={15} aria-hidden="true" />
-            <span>
-              <strong>Ubicación:</strong> {circuit.location.ciudad}, {circuit.location.pais}
-              {circuit.location.capital ? ` (Capital: ${circuit.location.capital})` : ''}
-            </span>
-          </p>
-        ) : null}
-        <p className="home-inline-meta">
-          <Route size={15} aria-hidden="true" />
-          <span><strong>Longitud:</strong> {circuit.longitud} km</span>
-        </p>
-        {circuit.ultimoGanador ? (
-          <p><strong>Último ganador:</strong> {circuit.ultimoGanador}</p>
-        ) : null}
-        {circuit.vueltaRapida?.tiempo ? (
-          <p className="home-inline-meta">
-            <CalendarDays size={15} aria-hidden="true" />
-            <span>
-              <strong>Vuelta rápida:</strong> {circuit.vueltaRapida.tiempo}
-              {circuit.vueltaRapida.piloto ? ` (${circuit.vueltaRapida.piloto})` : ''}
-            </span>
-          </p>
-        ) : null}
-      </div>
+      {(circuit.ultimoGanador || circuit.vueltaRapida?.tiempo) ? (
+        <section className="circuit-detail-records" aria-labelledby="circuit-records-title">
+          <header className="circuit-detail-section-header">
+            <div>
+              <p className="circuit-detail-section-kicker">Datos destacados</p>
+              <h2 id="circuit-records-title">Récords del circuito</h2>
+            </div>
+          </header>
+          <div className="circuit-detail-record-grid">
+            {circuit.ultimoGanador ? (
+              <article className="circuit-detail-record">
+                <span className="circuit-detail-record-icon"><Trophy size={19} aria-hidden="true" /></span>
+                <span className="circuit-detail-record-copy">
+                  <span>Último ganador</span>
+                  <strong>{circuit.ultimoGanador}</strong>
+                </span>
+              </article>
+            ) : null}
+            {circuit.vueltaRapida?.tiempo ? (
+              <article className="circuit-detail-record">
+                <span className="circuit-detail-record-icon"><Timer size={19} aria-hidden="true" /></span>
+                <span className="circuit-detail-record-copy">
+                  <span>Vuelta rápida</span>
+                  <strong>{circuit.vueltaRapida.tiempo}</strong>
+                  {circuit.vueltaRapida.piloto ? <span>Por {circuit.vueltaRapida.piloto}</span> : null}
+                </span>
+              </article>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
-      <h2>Carreras en este circuito</h2>
-      <DataTable
-        columns={raceColumns}
-        rows={races}
-        rowKey={(item) => item._id}
-        emptyMessage="No hay carreras registradas en este circuito."
+      <CircuitVisualizer circuit={circuit} />
+
+      <AgentChatPanel
+        agent="circuit_guide"
+        title="Circuit Guide"
+        description="Pregunta sobre el trazado y sus características."
+        placeholder="Pregunta sobre este circuito..."
+        context={{
+          tipo: 'circuito',
+          nombre: circuit.nombre,
+          pais: circuit.location?.pais,
+          ciudad: circuit.location?.ciudad,
+          longitud: circuit.longitud,
+          categoria: circuit.categoria?.competicion,
+          tipoTrazado: circuit.tipo?.tipo,
+          desgaste: circuit.desgaste?.desgaste,
+          ultimoGanador: circuit.ultimoGanador,
+          vueltaRapida: circuit.vueltaRapida?.tiempo
+        }}
       />
 
-      <h2>Entradas disponibles</h2>
-      <DataTable
-        columns={ticketColumns}
-        rows={tickets}
-        rowKey={(item) => item._id}
-        emptyMessage="No hay entradas disponibles para este circuito."
-      />
+      <section className="circuit-detail-section" aria-labelledby="circuit-races-title">
+        <header className="circuit-detail-section-header">
+          <div>
+            <p className="circuit-detail-section-kicker">Calendario</p>
+            <h2 id="circuit-races-title">Carreras en este circuito</h2>
+            <p className="circuit-detail-section-copy">Próximas citas asociadas a este trazado.</p>
+          </div>
+          <span className="home-count-badge" aria-label={`${races.length} ${races.length === 1 ? 'carrera' : 'carreras'}`}>
+            {races.length}
+          </span>
+        </header>
+        <DataTable
+          interactive={false}
+          columns={raceColumns}
+          rows={races}
+          rowKey={(item) => item._id}
+          emptyMessage="No hay carreras registradas en este circuito."
+        />
+      </section>
+
+      <section className="circuit-detail-section" aria-labelledby="circuit-tickets-title">
+        <header className="circuit-detail-section-header">
+          <div>
+            <p className="circuit-detail-section-kicker">Planifica tu visita</p>
+            <h2 id="circuit-tickets-title">Entradas disponibles</h2>
+            <p className="circuit-detail-section-copy">Opciones de acceso para las carreras de este circuito.</p>
+          </div>
+          <span className="home-count-badge" aria-label={`${tickets.length} ${tickets.length === 1 ? 'entrada' : 'entradas'}`}>
+            {tickets.length}
+          </span>
+        </header>
+        <DataTable
+          interactive={false}
+          columns={ticketColumns}
+          rows={tickets}
+          rowKey={(item) => item._id}
+          emptyMessage="No hay entradas disponibles para este circuito."
+        />
+      </section>
 
       <EntityGallery entity={circuit} title="Imágenes del circuito" />
     </section>

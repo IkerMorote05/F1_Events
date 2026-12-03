@@ -40,6 +40,7 @@ router.post("/chat", async (req, res, next) => {
       message,
       history = [],
       agent = "auto",
+      context,
     } = req.body;
 
     if (
@@ -76,10 +77,22 @@ router.post("/chat", async (req, res, next) => {
       });
     }
 
+    if (context !== undefined) {
+      const isObject = context !== null && typeof context === "object" && !Array.isArray(context);
+      const supportsContext = ["f1_assistant", "circuit_guide", "ticket_agent"].includes(agent);
+      if (!supportsContext || !isObject || JSON.stringify(context).length > 4000) {
+        return res.status(400).json({
+          success: false,
+          error: "Contexto no válido.",
+        });
+      }
+    }
+
     const result = await runOrchestrator({
       message: message.trim(),
       history,
       selectedAgent: agent,
+      context,
     });
 
     res.json(result);

@@ -6,6 +6,7 @@ import { PilotoError } from '../../components/PilotoError';
 import { PilotoSkeleton } from '../../components/PilotoSkeleton';
 import { TEAM_COLORS } from '../../components/teamColors';
 import { EntityGallery, getTeamNumberTheme } from '../../features/shop/DetailShared';
+import { AgentChatPanel } from '../../features/shop/AgentChatPanel';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { getPilotoById } from '../../services/pilotoService';
 import { formatDate, getPilotFullName } from '../../utils/formatters';
@@ -136,6 +137,23 @@ export const PilotDetailsPage = () => {
           </p>
         ) : null}
       </div>
+
+      <AgentChatPanel
+        context={{
+          tipo: 'piloto',
+          nombre: fullName,
+          dorsal: piloto.numero,
+          nacionalidad: piloto.nacionalidad,
+          estado: piloto.estado,
+          categoria: piloto.categoria?.competicion,
+          edad: age,
+          puntos: piloto.puntos ?? 0,
+          victorias: piloto.victorias ?? 0,
+          podios: piloto.podios ?? 0,
+          escuderia: piloto.escuderia?.nombre,
+          motor: piloto.escuderia?.motor
+        }}
+      />
 
       <EntityGallery entity={piloto} title="Imágenes del piloto" />
     </section>

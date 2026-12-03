@@ -20,7 +20,7 @@ router.post("/:id/visualize", async (req, res, next) => {
     }
 
     const result = await circuitVisualizer(
-      req.body.message || "Analiza este circuito de Fórmula 1",
+      req.body?.message || "Analiza este circuito de Fórmula 1",
       circuit
     );
 

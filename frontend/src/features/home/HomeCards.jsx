@@ -149,7 +149,7 @@ export const PilotCard = ({ piloto, className = '' }) => {
       <div
         className="f1-card-header f1-pilot-header"
         style={{
-          background: `linear-gradient(135deg, ${teamColor} 0%, #111827 82%)`,
+          '--pilot-team-color': teamColor,
           '--pilot-number-color': numberTheme.color,
           '--pilot-number-background': numberTheme.background,
           '--pilot-number-shadow': numberTheme.textShadow
@@ -195,8 +195,8 @@ export const TeamCard = ({ escuderia, puntos, className = '' }) => {
 
   return (
     <article
-      className={`f1-card home-card ${className}`.trim()}
-      style={{ borderLeftColor: primaryColor }}
+      className={`f1-card home-card home-team-card ${className}`.trim()}
+      style={{ borderLeftColor: primaryColor, '--team-primary-color': primaryColor }}
     >
       <HomeCardMedia entity={escuderia} />
       <div className="home-badge-row">
