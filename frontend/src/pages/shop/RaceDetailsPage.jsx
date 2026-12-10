@@ -1,20 +1,20 @@
 import React, { useCallback } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, MapPin, Route } from 'lucide-react';
-import { DataTable } from '../../components/DataTable';
 import { PilotoError } from '../../components/PilotoError';
 import { PilotoSkeleton } from '../../components/PilotoSkeleton';
 import { EntityGallery } from '../../features/shop/DetailShared';
 import { AgentChatPanel } from '../../features/shop/AgentChatPanel';
+import { TicketDurationSelector } from '../../features/shop/TicketDurationSelector';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { getCarreraById } from '../../services/carreraService';
 import { getCircuitoById } from '../../services/circuitoService';
 import { getShopCatalog } from '../../services/shopService';
-import { formatDate, formatPrice } from '../../utils/formatters';
+import { formatDate } from '../../utils/formatters';
+import { getCountryPalette } from '../../utils/countryPalette';
 
 export const RaceDetailsPage = () => {
   const { slug } = useParams();
-  const navigate = useNavigate();
 
   const fetchRace = useCallback(() => getCarreraById(slug), [slug]);
   const { data: race, loading, error, reload } = useAsyncResource({
@@ -51,46 +51,18 @@ export const RaceDetailsPage = () => {
 
   const circuitData = circuit || race.circuito;
   const tickets = ticketsCatalog?.items || [];
-
-  const ticketColumns = [
-    {
-      key: 'entry',
-      label: 'Tipo de entrada',
-      render: (item) => item.category?.categoriaEntrada?.categoriaEntrada || item.category?.sku || item.sku
-    },
-    {
-      key: 'stand',
-      label: 'Grada',
-      render: (item) => item.category?.categoriaGrada?.categoriaGrada || 'General'
-    },
-    {
-      key: 'duration',
-      label: 'Duración',
-      render: (item) => `${item.duration} ${item.duration === 1 ? 'día' : 'días'}`
-    },
-    {
-      key: 'price',
-      label: 'Precio',
-      render: (item) => <strong className="home-price">{formatPrice(item.price)}</strong>
-    },
-    {
-      key: 'actions',
-      label: 'Acción',
-      render: (item) => (
-        <button
-          type="button"
-          className="btn-primary home-card-cta"
-          onClick={() => navigate(`/shop/${encodeURIComponent(item.sku || item._id)}`)}
-        >
-          Ver entrada
-        </button>
-      )
-    }
-  ];
+  const countryPalette = getCountryPalette(circuitData?.location?.pais);
 
   return (
     <section className="page-container home-page details-page">
-      <header className="page-header home-hero">
+      <header
+        className="page-header home-hero circuit-detail-hero"
+        style={{
+          '--circuit-country-color-1': countryPalette[0],
+          '--circuit-country-color-2': countryPalette[1],
+          '--circuit-country-color-3': countryPalette[2]
+        }}
+      >
         <div>
           <p className="piloto-eyebrow">Gran Premio · {race.estado || 'En vigor'}</p>
           <h1>{race.nombre}</h1>
@@ -180,13 +152,13 @@ export const RaceDetailsPage = () => {
       <h2>Entradas disponibles para esta carrera</h2>
       {ticketsLoading ? (
         <p className="home-empty-text">Cargando entradas disponibles...</p>
+      ) : tickets.length === 0 ? (
+        <p className="home-empty-text">No hay entradas disponibles registradas para esta carrera.</p>
       ) : (
-        <DataTable
-          interactive={false}
-          columns={ticketColumns}
-          rows={tickets}
-          rowKey={(item) => item._id}
-          emptyMessage="No hay entradas disponibles registradas para esta carrera."
+        <TicketDurationSelector
+          tickets={tickets}
+          raceName={race.nombre}
+          compact
         />
       )}
 

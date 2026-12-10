@@ -12,6 +12,8 @@ const Location = require('../models/location.model');
 const Variant = require('../models/variant.model');
 const CategoriaGlobal = require('../models/categoria-global.model');
 const CategoriaCircuitos = require('../models/categoria-circuitos.model');
+const Carrera = require('../models/carrera.model');
+const TicketType = require('../models/ticket-type.model');
 const slugify = require('../utils/slug');
 const { hashPassword } = require('../utils/password');
 
@@ -53,6 +55,8 @@ const seedDB = async () => {
     await Escuderia.deleteMany({});
     await Piloto.deleteMany({});
     await Circuito.deleteMany({});
+    await Carrera.deleteMany({});
+    await TicketType.deleteMany({});
     await CategoriaGlobal.deleteMany({});
     await CategoriaCircuitos.deleteMany({});
 
@@ -186,7 +190,7 @@ const seedDB = async () => {
         .filter(({ desgaste }) => desgaste)
         .map(({ desgaste, _id }) => [desgaste, _id])
     );
-    await Circuito.insertMany(
+    const circuitosCreados = await Circuito.insertMany(
       circuitosData.map(({ tipo, desgaste, categoria, categproa, ...circuito }) => ({
         ...circuito,
         categoria: categoriasGlobalesPorCompeticion.get(categoria || categproa),
@@ -221,7 +225,43 @@ const seedDB = async () => {
         categoriaGrada: categoriasGradaPorValor.get('Paddock'),
       },
     ];
-    await Variant.insertMany(variantsData);
+    const variantsCreadas = await Variant.insertMany(variantsData);
+
+    const carrerasData = circuitosCreados.map((circuit, index) => {
+      const location = locationsCreadas.find(
+        (item) => item._id.toString() === circuit.location.toString()
+      );
+      const countryName = location?.pais || circuit.nombre;
+      return {
+        nombre: `Gran Premio de ${countryName}`,
+        fecha: new Date(Date.UTC(2026, 2 + index, 20 - index)),
+        capacidad: 65000 + (index * 2500),
+        circuito: circuit._id,
+        estado: 'En vigor',
+      };
+    });
+    const carrerasCreadas = await Carrera.insertMany(carrerasData);
+
+    const ticketsData = [];
+    carrerasCreadas.forEach((race, raceIndex) => {
+      const circuit = circuitosCreados[raceIndex];
+      variantsCreadas.forEach((variant) => {
+        [1, 3].forEach((duration) => {
+          const basePrice = 95 + (raceIndex * 5);
+          ticketsData.push({
+            sku: slugify(`${race.nombre}-${circuit.nombre}-${duration}-dias-${variant.sku}`),
+            circuit: circuit._id,
+            race: race._id,
+            basePrice,
+            duration,
+            category: variant._id,
+            price: Math.round((basePrice * duration + variant.price + Number.EPSILON) * 100) / 100,
+            estado: 'Disponible',
+          });
+        });
+      });
+    });
+    await TicketType.insertMany(ticketsData);
 
     const maxVerstappen = pilotosCreados.find((piloto) => piloto.nombre === 'Max Verstappen');
     const lewisHamilton = pilotosCreados.find((piloto) => piloto.nombre === 'Lewis Hamilton');

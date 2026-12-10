@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, Flag, Gauge, MapPin, Route, Timer, Trophy } from 'lucide-react';
 import { DataTable } from '../../components/DataTable';
 import { PilotoError } from '../../components/PilotoError';
@@ -7,14 +7,15 @@ import { PilotoSkeleton } from '../../components/PilotoSkeleton';
 import { EntityGallery } from '../../features/shop/DetailShared';
 import { CircuitVisualizer } from '../../features/shop/CircuitVisualizer';
 import { AgentChatPanel } from '../../features/shop/AgentChatPanel';
+import { TicketDurationSelector } from '../../features/shop/TicketDurationSelector';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 import { getCircuitoById } from '../../services/circuitoService';
 import { getShopCatalog } from '../../services/shopService';
-import { formatDate, formatPrice } from '../../utils/formatters';
+import { formatDate } from '../../utils/formatters';
+import { getCountryPalette } from '../../utils/countryPalette';
 
 export const CircuitDetailsPage = () => {
   const { slug } = useParams();
-  const navigate = useNavigate();
 
   const fetchCircuit = useCallback(() => getCircuitoById(slug), [slug]);
   const { data: circuit, loading, error, reload } = useAsyncResource({
@@ -56,6 +57,7 @@ export const CircuitDetailsPage = () => {
   const circuitLocation = [circuit.location?.ciudad, circuit.location?.pais]
     .filter(Boolean)
     .join(', ');
+  const countryPalette = getCountryPalette(circuit.location?.pais);
 
   const raceColumns = [
     {
@@ -72,33 +74,16 @@ export const CircuitDetailsPage = () => {
     { key: 'estado', label: 'Estado', render: (item) => <span className="home-meta-badge">{item.estado || 'En vigor'}</span> }
   ];
 
-  const ticketColumns = [
-    { key: 'race', label: 'Carrera', render: (item) => item.race?.nombre || item.sku },
-    {
-      key: 'entry',
-      label: 'Tipo de entrada',
-      render: (item) => item.category?.categoriaEntrada?.categoriaEntrada || item.category?.sku || '—'
-    },
-    { key: 'duration', label: 'Duración', render: (item) => `${item.duration} ${item.duration === 1 ? 'día' : 'días'}` },
-    { key: 'price', label: 'Precio', render: (item) => <strong className="home-price">{formatPrice(item.price)}</strong> },
-    {
-      key: 'actions',
-      label: 'Acción',
-      render: (item) => (
-        <button
-          type="button"
-          className="btn-primary home-card-cta"
-          onClick={() => navigate(`/shop/${encodeURIComponent(item.sku || item._id)}`)}
-        >
-          Ver entrada
-        </button>
-      )
-    }
-  ];
-
   return (
     <section className="page-container home-page details-page circuit-details-page">
-      <header className="page-header home-hero circuit-detail-hero">
+      <header
+        className="page-header home-hero circuit-detail-hero"
+        style={{
+          '--circuit-country-color-1': countryPalette[0],
+          '--circuit-country-color-2': countryPalette[1],
+          '--circuit-country-color-3': countryPalette[2]
+        }}
+      >
         <div className="circuit-detail-hero-copy">
           <p className="piloto-eyebrow circuit-detail-kicker">
             <span className="circuit-detail-category">
@@ -234,13 +219,31 @@ export const CircuitDetailsPage = () => {
             {tickets.length}
           </span>
         </header>
-        <DataTable
-          interactive={false}
-          columns={ticketColumns}
-          rows={tickets}
-          rowKey={(item) => item._id}
-          emptyMessage="No hay entradas disponibles para este circuito."
-        />
+        {tickets.length === 0 ? (
+          <p className="home-empty-text">No hay entradas disponibles para este circuito.</p>
+        ) : (
+          <div className="circuit-race-ticket-list">
+            {races.map((race) => {
+              const raceTickets = tickets.filter((ticket) => {
+                const ticketRaceId = String(ticket.race?._id || ticket.race || '');
+                return ticketRaceId === String(race._id);
+              });
+              if (raceTickets.length === 0) return null;
+              return (
+                <article key={race._id} className="circuit-race-ticket-group">
+                  <div className="circuit-race-ticket-title">
+                    <div>
+                      <span>Gran Premio</span>
+                      <h3>{race.nombre}</h3>
+                    </div>
+                    <span className="home-meta-badge">{formatDate(race.fecha)}</span>
+                  </div>
+                  <TicketDurationSelector tickets={raceTickets} raceName={race.nombre} compact />
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <EntityGallery entity={circuit} title="Imágenes del circuito" />

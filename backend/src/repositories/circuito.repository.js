@@ -29,7 +29,7 @@ class CircuitoRepository {
 
   async create(data) {
     const circuito = await Circuito.create(data);
-    return this.populate(circuito);
+    return this.populate(Circuito.findById(circuito._id));
   }
 
   async update(id, data) {

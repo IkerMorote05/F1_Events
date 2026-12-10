@@ -58,7 +58,10 @@ export const EscuderiaDetailsPage = () => {
     <section className="page-container home-page details-page">
       <header
         className="page-header home-hero details-hero"
-        style={{ '--details-team-color': teamColor }}
+        style={{
+          '--details-team-color': teamColor,
+          '--details-team-secondary': teamPalette?.secondary || '#111827'
+        }}
       >
         <div className="details-hero-copy">
           <p className="piloto-eyebrow">

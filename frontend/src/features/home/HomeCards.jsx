@@ -12,6 +12,7 @@ import { MapPin, Ticket } from 'lucide-react';
 import { NationalityBadge } from '../../components/NationalityBadge';
 import { TEAM_COLORS } from '../../components/teamColors';
 import { getTeamNumberTheme } from '../shop/DetailShared';
+import { getCountryPalette } from '../../utils/countryPalette';
 import {
   formatDate,
   formatPrice,
@@ -100,8 +101,18 @@ export const RaceCardBody = ({ race }) => (
 );
 
 /* ── Circuit card ─────────────────────────────────────────── */
-export const CircuitCardBody = ({ circuit }) => (
-  <>
+export const CircuitCardBody = ({ circuit }) => {
+  const countryPalette = getCountryPalette(circuit.location?.pais);
+
+  return (
+    <div
+      className="home-circuit-card-content"
+      style={{
+        '--circuit-country-color-1': countryPalette[0],
+        '--circuit-country-color-2': countryPalette[1],
+        '--circuit-country-color-3': countryPalette[2]
+      }}
+    >
     <HomeCardMedia entity={circuit} />
     <div className="home-badge-row">
       <span className="home-type-badge">{circuit.categoria?.competicion || 'F1'}</span>
@@ -134,8 +145,9 @@ export const CircuitCardBody = ({ circuit }) => (
         Ver detalle
       </Link>
     </div>
-  </>
-);
+    </div>
+  );
+};
 
 /* ── Pilot card ───────────────────────────────────────────── */
 export const PilotCard = ({ piloto, className = '' }) => {
@@ -192,11 +204,16 @@ export const PilotCard = ({ piloto, className = '' }) => {
 /* ── Team (escudería) card ────────────────────────────────── */
 export const TeamCard = ({ escuderia, puntos, className = '' }) => {
   const primaryColor = TEAM_COLORS[escuderia.siglas]?.primary || '#e10600';
+  const secondaryColor = TEAM_COLORS[escuderia.siglas]?.secondary || '#111827';
 
   return (
     <article
       className={`f1-card home-card home-team-card ${className}`.trim()}
-      style={{ borderLeftColor: primaryColor, '--team-primary-color': primaryColor }}
+      style={{
+        borderLeftColor: primaryColor,
+        '--team-primary-color': primaryColor,
+        '--team-secondary-color': secondaryColor
+      }}
     >
       <HomeCardMedia entity={escuderia} />
       <div className="home-badge-row">
@@ -226,30 +243,31 @@ export const TeamCard = ({ escuderia, puntos, className = '' }) => {
 };
 
 /* ── Catalog router helper ────────────────────────────────── */
-export const CatalogCard = ({ item, onSelectTicket }) => {
+export const CatalogCard = ({ item, onSelectTicket, viewMode = 'grid' }) => {
+  const viewClass = `home-catalog-card is-${viewMode}-view`;
   switch (item.type) {
     case 'ticket':
       return (
-        <article className="f1-card home-card home-ticket-card">
+        <article className={`f1-card home-card home-ticket-card ${viewClass}`}>
           <TicketCardBody ticket={item} onSelectTicket={onSelectTicket} />
         </article>
       );
     case 'race':
       return (
-        <article className="f1-card home-card">
+        <article className={`f1-card home-card ${viewClass}`}>
           <RaceCardBody race={item} />
         </article>
       );
     case 'circuit':
       return (
-        <article className="f1-card home-card">
+        <article className={`f1-card home-card ${viewClass}`}>
           <CircuitCardBody circuit={item} />
         </article>
       );
     case 'pilot':
-      return <PilotCard piloto={item} />;
+      return <PilotCard piloto={item} className={viewClass} />;
     case 'escuderia':
-      return <TeamCard escuderia={item} />;
+      return <TeamCard escuderia={item} className={viewClass} />;
     default:
       return (
         <article className="f1-card home-card">

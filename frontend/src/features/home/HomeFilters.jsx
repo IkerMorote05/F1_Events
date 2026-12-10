@@ -62,6 +62,7 @@ export const HomeFilters = ({
   localizaciones,
   hasActiveFilters,
   hasInvalidPriceRange,
+  maxTicketPrice,
   onUpdateFilters,
   onToggleCategory,
   onToggleEscuderia,
@@ -119,6 +120,12 @@ export const HomeFilters = ({
   const showTicketFilters = TICKET_TYPES.has(filters.type);
   const showPilotSort = filters.type === 'pilot';
   const showTeamFilters = (filters.type === 'pilot' || filters.type === 'escuderia') && escuderias.length > 0;
+  const priceRangeMax = maxTicketPrice;
+  const minPriceValue = Number(priceInputs.minPrice) || 0;
+  const maxPriceValue = priceInputs.maxPrice === ''
+    ? priceRangeMax
+    : Math.min(Number(priceInputs.maxPrice), priceRangeMax);
+  const priceRangeScale = priceRangeMax > 0 ? priceRangeMax : 1;
 
   const handleTypeSelect = (nextType) => {
     const allowedCategories = new Set(groupedCategories.global.map(getFilterKey));
@@ -140,10 +147,6 @@ export const HomeFilters = ({
       sorts: nextType === 'pilot' ? filters.sorts : [],
       escuderias: nextType === 'pilot' || nextType === 'escuderia' ? filters.escuderias : []
     });
-  };
-
-  const toggleLocation = (value) => {
-    onUpdateFilters({ localizacion: filters.localizacion === value ? '' : value });
   };
 
   return (
@@ -276,23 +279,26 @@ export const HomeFilters = ({
             <MapPin size={15} aria-hidden="true" />
             <span>Lugar</span>
           </span>
-          <div className="home-chip-list">
+          <label className="home-location-select">
+            <span className="sr-only">Ubicación</span>
+            <select
+              value={filters.localizacion}
+              onChange={(event) => onUpdateFilters({ localizacion: event.target.value })}
+            >
+              <option value="">Todas las ubicaciones</option>
             {localizaciones.map((location) => {
               const value = getFilterKey(location);
-              const active = filters.localizacion === value;
               return (
-                <button
+                <option
                   key={location._id}
-                  type="button"
-                  className={`home-chip${active ? ' is-active' : ''}`}
-                  aria-pressed={active}
-                  onClick={() => toggleLocation(value)}
+                  value={value}
                 >
                   {location.ciudad}, {location.pais}
-                </button>
+                </option>
               );
             })}
-          </div>
+            </select>
+          </label>
         </div>
       ) : null}
 
@@ -344,37 +350,54 @@ export const HomeFilters = ({
               <Euro size={13} aria-hidden="true" />
               <span>Precio (€)</span>
             </span>
-            <div className="home-price-range">
-              <label className="home-price-field">
-                <span>Mín</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="1"
-                  inputMode="numeric"
-                  placeholder="0"
-                  value={priceInputs.minPrice}
-                  onChange={(event) => setPriceInputs((current) => ({
-                    ...current,
-                    minPrice: event.target.value
-                  }))}
+            <div className="home-price-slider">
+              <div className="home-price-slider-values" aria-live="polite">
+                <output>{minPriceValue} €</output>
+                <output>{maxPriceValue} €</output>
+              </div>
+              <div className="home-price-slider-track">
+                <span
+                  className="home-price-slider-fill"
+                  style={{
+                    left: `${(minPriceValue / priceRangeScale) * 100}%`,
+                    right: `${100 - ((maxPriceValue / priceRangeScale) * 100)}%`
+                  }}
                 />
-              </label>
-              <label className="home-price-field">
-                <span>Máx</span>
                 <input
-                  type="number"
+                  type="range"
                   min="0"
-                  step="1"
-                  inputMode="numeric"
-                  placeholder="Sin límite"
-                  value={priceInputs.maxPrice}
-                  onChange={(event) => setPriceInputs((current) => ({
-                    ...current,
-                    maxPrice: event.target.value
-                  }))}
+                  max={priceRangeMax}
+                  step="0.01"
+                  aria-label="Precio mínimo"
+                  value={minPriceValue}
+                  onChange={(event) => {
+                    const nextMin = Number(event.target.value);
+                    const currentMax = priceInputs.maxPrice === ''
+                      ? priceRangeMax
+                      : Math.min(Number(priceInputs.maxPrice), priceRangeMax);
+                    setPriceInputs((current) => ({
+                      ...current,
+                      minPrice: String(Math.min(nextMin, currentMax))
+                    }));
+                  }}
                 />
-              </label>
+                <input
+                  type="range"
+                  min="0"
+                  max={priceRangeMax}
+                  step="0.01"
+                  aria-label="Precio máximo"
+                  value={maxPriceValue}
+                  onChange={(event) => {
+                    const nextMax = Number(event.target.value);
+                    const currentMin = Number(priceInputs.minPrice) || 0;
+                    setPriceInputs((current) => ({
+                      ...current,
+                      maxPrice: String(Math.max(nextMax, currentMin))
+                    }));
+                  }}
+                />
+              </div>
             </div>
             {hasInvalidPriceRange ? (
               <p className="home-filter-error" role="alert">

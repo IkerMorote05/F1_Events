@@ -6,6 +6,7 @@ import { CatalogCard } from './HomeCards';
 
 export const HomeCatalogResults = ({
   items,
+  viewMode = 'grid',
   pagination,
   loading,
   error,
@@ -67,12 +68,17 @@ export const HomeCatalogResults = ({
         </div>
       ) : (
         <>
-          <div className="home-results-grid">
+          <div
+            className={`home-results-grid is-${viewMode}`}
+            data-view-mode={viewMode}
+            aria-label={viewMode === 'grid' ? 'Vista de cuadrícula' : 'Vista de lista'}
+          >
             {items.map((item) => (
               <CatalogCard
                 key={`${item.type}-${item._id}`}
                 item={item}
                 onSelectTicket={onSelectTicket}
+                viewMode={viewMode}
               />
             ))}
           </div>
