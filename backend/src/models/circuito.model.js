@@ -47,6 +47,10 @@ const circuitoSchema = new mongoose.Schema(
       required: [true, 'La longitud del circuito es obligatoria'],
       min: [0, 'La longitud no puede ser negativa'],
     },
+    description: {
+      type: String,
+      trim: true,
+    },
     ultimoGanador: {
       type: String,
       trim: true,
@@ -58,6 +62,34 @@ const circuitoSchema = new mongoose.Schema(
     },
     vueltaRapida: {
       type: vueltaRapidaSchema,
+    },
+    coordinates: {
+      type: [{ x: Number, y: Number }],
+      default: undefined,
+    },
+    corners: {
+      type: [mongoose.Schema.Types.Mixed],
+      default: undefined,
+    },
+    sectors: {
+      type: [mongoose.Schema.Types.Mixed],
+      default: undefined,
+    },
+    drsZones: {
+      type: [mongoose.Schema.Types.Mixed],
+      default: undefined,
+    },
+    trackSvg: {
+      type: String,
+      trim: true,
+    },
+    geometryStatus: {
+      type: String,
+      enum: ['pending', 'verified', 'official-map', 'approximate', 'unavailable'],
+    },
+    geometrySource: {
+      type: String,
+      trim: true,
     },
     desgaste: {
       type: mongoose.Schema.Types.ObjectId,

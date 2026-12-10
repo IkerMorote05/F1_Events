@@ -1,10 +1,8 @@
 
 import { askGroq } from "../services/groqService.js";
-import { generateCircuitSVG, hasCircuitCoordinates } from "../services/circuitSvgService.js";
+import { generateCircuitSVGForCircuit } from "../services/circuitSvgService.js";
 import { PROFESSIONAL_RESPONSE_STYLE } from "./prompts/professionalResponseStyle.js";
-import {
-  CIRCUIT_GEOMETRY_PROMPT
-} from "./prompts/circuitGeometryPrompt.js";
+
 const SYSTEM_PROMPT = `
 Eres Circuit Visualizer AI, un experto en circuitos de Fórmula 1.
 
@@ -41,20 +39,12 @@ export async function circuitVisualizer(message, circuit) {
     ...circuit,
     name: circuit.name || circuit.nombre || "Circuito",
   };
+  const analysis = await askGroq({
+    system: `${SYSTEM_PROMPT}\n${PROFESSIONAL_RESPONSE_STYLE}`,
+    message: JSON.stringify(circuit),
+  });
 
- // Primera llamada: análisis técnico
-const analysis = await askGroq({
-  system: `${SYSTEM_PROMPT}\n${PROFESSIONAL_RESPONSE_STYLE}`,
-  message: JSON.stringify(circuit)
-});
-
-// Segunda llamada: geometría
-const geometry = await askGroq({
-  system: CIRCUIT_GEOMETRY_PROMPT,
-  message: JSON.stringify(circuit)
-});
-
-  const svg = generateCircuitSVG(visualizerCircuit);
+  const { svg, geometryStatus, geometrySource } = await generateCircuitSVGForCircuit(visualizerCircuit);
 
   return {
     circuit: visualizerCircuit.name,
@@ -62,7 +52,9 @@ const geometry = await askGroq({
     image: {
       format: "svg",
       content: svg,
-      isIllustrative: !hasCircuitCoordinates(visualizerCircuit),
+      isIllustrative: geometryStatus === "approximate" || geometryStatus === "unavailable",
+      geometryStatus,
+      geometrySource,
     },
   };
 }

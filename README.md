@@ -178,6 +178,7 @@ El archivo activo es `backend/.env`.
 
 ```env
 PORT=3001
+AI_SERVICE_URL=http://localhost:3002
 MONGO_URI=mongodb://127.0.0.1:27017/f1_db
 CORS_ORIGIN=*
 JWT_SECRET=<clave-aleatoria-de-al-menos-32-caracteres>
@@ -185,6 +186,7 @@ JWT_EXPIRES_IN=1h
 ```
 
 `backend/.env.example` conserva estos nombres, aunque utiliza `PORT=3000` como valor de ejemplo. Para integrar el proyecto completo, el backend debe escuchar en `3001` y el gateway debe apuntar a ese puerto.
+`AI_SERVICE_URL` apunta al backend IA, que genera y devuelve el SVG guardado junto al circuito.
 
 Si se necesita actualizar una base existente:
 

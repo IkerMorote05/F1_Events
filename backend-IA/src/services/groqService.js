@@ -10,6 +10,8 @@ export async function askGroq({
   message,
   context = {},
   history = [],
+  maxTokens = 1200,
+  responseFormat,
 }) {
   const messages = [
     {
@@ -33,7 +35,8 @@ export async function askGroq({
     model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
     messages,
     temperature: 0.4,
-    max_tokens: 1200,
+    max_tokens: maxTokens,
+    ...(responseFormat ? { response_format: responseFormat } : {}),
   });
 
   return completion.choices[0].message.content;

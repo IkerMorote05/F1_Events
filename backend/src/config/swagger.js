@@ -1006,8 +1006,32 @@ const swaggerDocument = {
           tipo: { $ref: '#/components/schemas/CategoriaCircuitosTipoRef' },
           slug: { type: 'string', example: 'circuit-de-barcelona-catalunya' },
           longitud: { type: 'number', example: 4.657 },
+          description: { type: 'string' },
           ultimoGanador: { type: 'string', example: 'Oscar Piastri' },
           pais: { type: 'string', example: 'España' },
+          coordinates: {
+            type: 'array',
+            readOnly: true,
+            description: 'Coordenadas GPS del trazado, cuando están disponibles.',
+            items: {
+              type: 'object',
+              properties: {
+                x: { type: 'number' },
+                y: { type: 'number' },
+              },
+            },
+          },
+          trackSvg: {
+            type: 'string',
+            readOnly: true,
+            description: 'SVG generado automáticamente para visualizar el circuito.',
+          },
+          geometryStatus: {
+            type: 'string',
+            readOnly: true,
+            enum: ['pending', 'verified', 'official-map', 'approximate', 'unavailable'],
+          },
+          geometrySource: { type: 'string', readOnly: true },
           vueltaRapida: {
             type: 'object',
             properties: {
@@ -1059,8 +1083,25 @@ const swaggerDocument = {
           categoria: { type: 'string', description: 'ID o competición de CategoriaGlobal' },
           tipo: { type: 'string', description: 'ID de categoría o valor textual de tipo' },
           longitud: { type: 'number', minimum: 0 },
+          description: { type: 'string' },
+          descripcion: { type: 'string', description: 'Alias de description.' },
           ultimoGanador: { type: 'string' },
           pais: { type: 'string' },
+          coordinates: {
+            type: 'array',
+            description: 'Coordenadas GPS del trazado, si están disponibles.',
+            items: {
+              type: 'object',
+              required: ['x', 'y'],
+              properties: {
+                x: { type: 'number' },
+                y: { type: 'number' },
+              },
+            },
+          },
+          corners: { type: 'array', items: { type: 'object' } },
+          sectors: { type: 'array', items: { type: 'object' } },
+          drsZones: { type: 'array', items: { type: 'object' } },
           vueltaRapida: {
             type: 'object',
             required: ['tiempo', 'piloto', 'anio'],
@@ -1082,8 +1123,25 @@ const swaggerDocument = {
           categoria: { type: 'string', description: 'ID o competición de CategoriaGlobal' },
           tipo: { type: 'string', description: 'ID de categoría o valor textual de tipo' },
           longitud: { type: 'number', minimum: 0 },
+          description: { type: 'string' },
+          descripcion: { type: 'string', description: 'Alias de description.' },
           ultimoGanador: { type: 'string' },
           pais: { type: 'string' },
+          coordinates: {
+            type: 'array',
+            description: 'Coordenadas GPS del trazado, si están disponibles.',
+            items: {
+              type: 'object',
+              required: ['x', 'y'],
+              properties: {
+                x: { type: 'number' },
+                y: { type: 'number' },
+              },
+            },
+          },
+          corners: { type: 'array', items: { type: 'object' } },
+          sectors: { type: 'array', items: { type: 'object' } },
+          drsZones: { type: 'array', items: { type: 'object' } },
           vueltaRapida: {
             type: 'object',
             required: ['tiempo', 'piloto', 'anio'],

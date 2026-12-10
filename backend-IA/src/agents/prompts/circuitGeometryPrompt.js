@@ -31,13 +31,18 @@ configuración oficial diferente.
 
 ### AUSENCIA DE REFERENCIAS
 
-Si no encuentras información geométrica suficiente:
+Si no encuentras coordenadas verificadas ni un mapa utilizable:
 
-- No inventes un trazado.
-- No reutilices otro circuito.
-- Indica que la geometría no está verificada.
+- Si conoces la distribución real de curvas y rectas de ese circuito,
+  puedes generar un trazado aproximado y específico basado en ella.
+- Marca geometryStatus como "approximate", confidence como "low" y
+  explica en limitations que la silueta no está verificada.
+- No presentes la aproximación como oficial ni inventes curvas, sectores
+  o zonas DRS que no estén en los datos.
+- No reutilices ni adaptes la geometría de otro circuito.
+- Si no puedes identificar una distribución específica, devuelve
+  geometryStatus "unavailable" y track.points vacío.
 - Conserva los metadatos disponibles.
-- Permite completar la geometría posteriormente.
 
 Cada circuito debe tener una geometría independiente,
 reproducible y vinculada a su configuración.
@@ -72,8 +77,10 @@ VALIDACIÓN OBLIGATORIA:
 Antes de responder, comprueba que track.points contiene
 una reconstrucción geométrica nueva y coherente con el circuito.
 
-Si no dispones de una referencia geométrica suficiente,
-indícalo en limitations y no inventes una reconstrucción exacta.
+Si no dispones de una referencia geométrica suficiente, pero puedes
+identificar la configuración real, genera solo una aproximación específica
+y declárala no verificada en limitations. Si tampoco puedes identificar
+la configuración, devuelve una geometría unavailable sin inventarla.
 
 El resultado debe conservar toda la información técnica
 válida y mejorar específicamente la geometría del dibujo.

@@ -8,7 +8,112 @@ const AppError = require('../utils/appError');
 const slugify = require('../utils/slug');
 const { createUniqueSlug } = slugify;
 
+const escapeXml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&apos;',
+})[character]);
+
+const circuitSvgFallback = (name, status, circuit = {}) => {
+  const details = [];
+  const description = circuit.description ?? circuit.descripcion;
+  const corners = Array.isArray(circuit.corners) ? circuit.corners : [];
+  const sectors = Array.isArray(circuit.sectors) ? circuit.sectors : [];
+  const drsZones = Array.isArray(circuit.drsZones) ? circuit.drsZones : [];
+
+  if (description) details.push(`Descripción: ${description}`);
+  if (corners.length) {
+    details.push(`Curvas (${corners.length}): ${corners.map((corner, index) => corner?.number ?? index + 1).join(', ')}`);
+  }
+  if (sectors.length) {
+    details.push(`Sectores: ${sectors.map((sector, index) => typeof sector === 'string' ? sector : sector?.name ?? sector?.label ?? `S${index + 1}`).join(', ')}`);
+  }
+  if (drsZones.length) {
+    details.push(`Zonas DRS: ${drsZones.map((zone, index) => typeof zone === 'string' ? zone : zone?.name ?? zone?.label ?? `Zona ${index + 1}`).join(', ')}`);
+  }
+
+  const detailsMarkup = details.map((detail, index) => `
+    <text x="35" y="${370 + index * 22}" fill="#d1d5db" font-size="14">${escapeXml(detail)}</text>
+  `).join('');
+  const height = Math.max(600, 400 + details.length * 22);
+
+  return `
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 ${height}"
+       role="img" aria-label="Geometría ${status} para ${escapeXml(name)}">
+    <title>${escapeXml(name)}</title>
+    <desc>${escapeXml(description)}</desc>
+    <metadata>Geometría ${status}; no representa un trazado oficial.</metadata>
+    <rect width="100%" height="100%" fill="#10151f"/>
+    <text x="35" y="46" fill="#ffffff" font-size="22" font-weight="bold">${escapeXml(name)}</text>
+    <text x="35" y="286" fill="#ffb4b4" font-size="20" font-weight="bold">
+      ${status === 'pending' ? 'GEOMETRÍA EN GENERACIÓN' : 'GEOMETRÍA NO DISPONIBLE'}
+    </text>
+    <text x="35" y="318" fill="#9ca3af" font-size="14">
+      ${status === 'pending'
+    ? 'Se está buscando una fuente fiable para generar el trazado.'
+    : 'No se ha podido verificar ni generar una geometría específica.'}
+    </text>
+    ${detailsMarkup}
+  </svg>
+  `;
+};
+
 class CircuitoService {
+  async generateAndRegisterCircuitSvg(circuit) {
+    try {
+      const location = circuit.location?.toObject?.() ?? circuit.location;
+      const aiServiceUrl = process.env.AI_SERVICE_URL || 'http://localhost:3002';
+      const response = await fetch(new URL('/api/circuits/svg', aiServiceUrl), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          circuit: {
+            name: circuit.nombre,
+            nombre: circuit.nombre,
+            longitud: circuit.longitud,
+            description: circuit.description,
+            location,
+            coordinates: circuit.coordinates,
+            corners: circuit.corners,
+            sectors: circuit.sectors,
+            drsZones: circuit.drsZones,
+          },
+        }),
+        signal: AbortSignal.timeout(90000),
+      });
+
+      if (!response.ok) {
+        throw new Error(`El servicio IA respondió con HTTP ${response.status}`);
+      }
+
+      const result = await response.json();
+      const image = result?.image;
+      if (
+        result?.success !== true
+        || typeof image?.content !== 'string'
+        || !image.content.trimStart().startsWith('<svg')
+        || !['verified', 'official-map', 'approximate', 'unavailable'].includes(image.geometryStatus)
+      ) {
+        throw new Error('El servicio IA devolvió un SVG de circuito no válido');
+      }
+
+      return circuitoRepository.update(circuit._id, {
+        trackSvg: image.content,
+        geometryStatus: image.geometryStatus,
+        geometrySource: image.geometrySource || '',
+      });
+    } catch (error) {
+      console.warn(`[CircuitoService] No se pudo generar el SVG de "${circuit.nombre}": ${error.message}`);
+      return circuitoRepository.update(circuit._id, {
+        trackSvg: circuitSvgFallback(circuit.nombre, 'unavailable', circuit),
+        geometryStatus: 'unavailable',
+        geometrySource: 'No se pudo completar la generación automática.',
+      });
+    }
+  }
+
   async resolveCategoryReference(field, value) {
     if (value === undefined) {
       return undefined;
@@ -113,6 +218,13 @@ class CircuitoService {
     const circuitoData = { ...data };
     delete circuitoData.deletedAt;
     delete circuitoData.slug;
+    delete circuitoData.trackSvg;
+    delete circuitoData.geometryStatus;
+    delete circuitoData.geometrySource;
+    if (circuitoData.description === undefined && typeof data.descripcion === 'string') {
+      circuitoData.description = data.descripcion;
+    }
+    delete circuitoData.descripcion;
     circuitoData.categoria = await this.resolveGlobalCategory(data.categoria, true);
     await this.resolveCategoryReferences(circuitoData);
     await this.validateRelations(circuitoData, true);
@@ -123,13 +235,24 @@ class CircuitoService {
       'circuito'
     );
 
-    return circuitoRepository.create(circuitoData);
+    circuitoData.trackSvg = circuitSvgFallback(data.nombre, 'pending', data);
+    circuitoData.geometryStatus = 'pending';
+    circuitoData.geometrySource = 'Generación automática pendiente.';
+    const circuito = await circuitoRepository.create(circuitoData);
+    return this.generateAndRegisterCircuitSvg(circuito);
   }
 
   async actualizarCircuito(id, data) {
     const circuitoData = { ...data };
     delete circuitoData.slug;
     delete circuitoData.deletedAt;
+    delete circuitoData.trackSvg;
+    delete circuitoData.geometryStatus;
+    delete circuitoData.geometrySource;
+    if (circuitoData.description === undefined && typeof data.descripcion === 'string') {
+      circuitoData.description = data.descripcion;
+    }
+    delete circuitoData.descripcion;
     if (data.categoria !== undefined) {
       circuitoData.categoria = await this.resolveGlobalCategory(data.categoria, true);
     }
@@ -145,11 +268,31 @@ class CircuitoService {
       );
     }
 
+    const geometryChanged = [
+      'nombre',
+      'location',
+      'longitud',
+      'description',
+      'descripcion',
+      'coordinates',
+      'corners',
+      'sectors',
+      'drsZones',
+    ]
+      .some((field) => data[field] !== undefined);
+    if (geometryChanged) {
+      circuitoData.trackSvg = circuitSvgFallback(data.nombre || 'Circuito', 'pending', data);
+      circuitoData.geometryStatus = 'pending';
+      circuitoData.geometrySource = 'Generación automática pendiente.';
+    }
+
     const circuitoActualizado = await circuitoRepository.update(id, circuitoData);
     if (!circuitoActualizado) {
       throw new AppError('Circuito no encontrado', 404);
     }
-    return circuitoActualizado;
+    return geometryChanged
+      ? this.generateAndRegisterCircuitSvg(circuitoActualizado)
+      : circuitoActualizado;
   }
 
   async eliminarCircuito(id) {
